@@ -11,6 +11,7 @@ import { createRoot } from 'react-dom/client';
 import { ErrorBoundary } from '../renderer/components/ErrorBoundary';
 
 import { SlideSurface } from '../shared/SlideSurface';
+import { AlertBanner } from '../shared/AlertBanner';
 import { useLiveState } from '../shared/useLiveState';
 import { slideOf } from '../shared/slide-render';
 
@@ -49,9 +50,7 @@ function Output() {
 
       {/* Alerts overlay everything except blackout — nursery calls, emergencies. */}
       {live?.alert && !live.blackout && (
-        <div className={`output-alert ${live.alert.style}`}>
-          <span>{live.alert.text}</span>
-        </div>
+        <AlertBanner key={live.alert.at} alert={live.alert} />
       )}
     </div>
   );

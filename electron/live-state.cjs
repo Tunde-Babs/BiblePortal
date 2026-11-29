@@ -130,7 +130,14 @@ class LiveState extends EventEmitter {
   toggleLogo() { return this.set({ logo: !this.state.logo, cleared: false }); }
 
   showAlert(text, style = 'notice') {
-    return this.set({ alert: text ? { text, style, at: Date.now() } : null });
+    if (text != null && typeof text !== 'string') throw new TypeError('Alert message must be text');
+    const message = (text ?? '').replace(/\s+/gu, ' ').trim();
+    if (Array.from(message).length > 1000) throw new Error('Alert messages can contain up to 1,000 characters');
+    return this.set({ alert: message ? {
+      text: message,
+      style: style === 'urgent' ? 'urgent' : 'notice',
+      at: Date.now(),
+    } : null });
   }
 
   /** The slide the congregation is seeing, or null when nothing is live. */

@@ -409,6 +409,29 @@ check('emits on change', () => {
   live.set({ logo: true });
   eq(fired, 1);
 });
+check('alerts support 1,000 Unicode characters and reject overflow without changing live output', () => {
+  const live = new LiveState();
+  const message = '🙏'.repeat(1000);
+  live.showAlert(message, 'urgent');
+  eq(live.get().alert.text, message);
+  let rejected = false;
+  try { live.showAlert(message + 'x'); } catch { rejected = true; }
+  ok(rejected, 'overlong message should be rejected');
+  eq(live.get().alert.text, message, 'failed update preserves the current alert');
+});
+check('alerts normalise whitespace and styles, survive blackout, and can be dismissed', () => {
+  const live = new LiveState();
+  live.showAlert('  Nursery\n call\t24  ', 'unknown');
+  eq(live.get().alert.text, 'Nursery call 24');
+  eq(live.get().alert.style, 'notice');
+  live.toggleBlackout();
+  ok(live.get().alert, 'blackout preserves the alert for restore');
+  live.showAlert(' \n ');
+  eq(live.get().alert, null);
+  live.showAlert('Call');
+  live.showAlert(null);
+  eq(live.get().alert, null);
+});
 
 // Editing a song that is already cued has to reach the cue, or saving looks
 // like it did nothing: the library is right and the screen still shows the

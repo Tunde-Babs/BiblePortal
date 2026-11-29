@@ -9,6 +9,8 @@
 import { useCallback, useEffect } from 'react';
 import { api } from '../../shared/api';
 import { SlideSurface } from '../../shared/SlideSurface';
+import { AlertBanner } from '../../shared/AlertBanner';
+import { AlertComposer } from './AlertComposer';
 import { slideOf, nextSlideOf } from '../../shared/slide-render';
 import type { Slide } from '../../shared/types';
 import { useApp } from '../stores/app';
@@ -195,6 +197,7 @@ export function PreviewProgram() {
               showVerseNumbers={showVerseNumbers}
               showSectionLabel={audienceLabels}
             />
+            {live?.alert && !live.blackout && <AlertBanner key={live.alert.at} alert={live.alert} />}
           </div>
           <footer className="pp-foot">
             <button className="btn sm" onClick={() => void api.live.step(-1)} disabled={!program?.slides?.length}>
@@ -262,6 +265,7 @@ export function PreviewProgram() {
       )}
 
       {/* ---------------------------------------------------- live controls */}
+      <AlertComposer />
       <div className="pp-controls">
         <button
           className={`btn ${live?.blackout ? 'live' : ''}`}

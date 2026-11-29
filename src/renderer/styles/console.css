@@ -260,6 +260,8 @@
 .pp-count { font-size: var(--fs-xs); color: var(--text-faint); flex: none; }
 
 .pp-surface {
+  position: relative;
+  container-type: size;
   /* `flex: 1` here overrode the aspect ratio and stretched the pane. The
      surface must stay 16:9 so the preview is a faithful miniature of the
      projector rather than a letterboxed sliver. */
@@ -280,6 +282,17 @@
 }
 .pp-foot-spacer { flex: 1; }
 .pp-next { font-size: var(--fs-xs); max-width: 45%; }
+
+.alert-composer { margin: 0 var(--sp-4) var(--sp-3); padding: var(--sp-2) var(--sp-3); border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-panel); }
+.alert-composer-head { display: flex; align-items: center; gap: var(--sp-2); }
+#alert-composer-body { padding-top: var(--sp-3); }
+.alert-composer .textarea { display: block; width: 100%; margin-top: var(--sp-2); max-height: 160px; }
+.alert-composer-meta { display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp-3); margin: var(--sp-2) 0 var(--sp-3); }
+.alert-composer-count { flex: none; font-size: var(--fs-xs); color: var(--text-dim); }
+.alert-composer-count.over-limit, .alert-composer-error { color: #ff9aa2; }
+.alert-composer-error { font-size: var(--fs-xs); }
+.alert-composer-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
+.alert-composer-actions .select { flex: 1; width: auto; min-width: 140px; }
 
 .pp-take {
   display: grid;

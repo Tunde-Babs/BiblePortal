@@ -25,6 +25,7 @@ starts.
 | **Sermon notes** | Write the outline beforehand, then follow the preacher live. The congregation sees the point being made with the rest of the message dimmed around it — or one point large, for a big room. |
 | **Presentations** | Import `.pptx` announcement decks. Text, bullets, pictures and speaker notes come across and render through your service theme. |
 | **Live output** | Preview/program split with a hard **take** step. Audience display, stage confidence monitor, blackout, clear and logo. |
+| **Audience alerts** | Expand **Audience alert** beside the live controls to broadcast up to 1,000 characters. A slim translucent banner scrolls slowly from left to right at the top of the audience display and OBS output, with a matching program preview. Choose **Attention** for a gently pulsing indicator; use **Hide alert** to dismiss. Blackout hides alerts. Reduced-motion displays show stationary message pages. |
 | **Backgrounds** | Assign a still or motion loop per content type — one behind scripture, another behind lyrics. |
 | **Stream to OBS** | Serve the audience output to OBS on the same machine as a Browser Source. OBS draws the page itself, so there is no video encoding, no generation loss and no drift — and the alignment pattern tells you instantly whether OBS is cropping. |
 | **Theme designer** | Typography, colour, reference styling. Every control writes through live; there is no "apply" step to forget. |
