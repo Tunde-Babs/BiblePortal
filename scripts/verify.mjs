@@ -259,17 +259,28 @@ check('splits long sections onto multiple slides', () => {
   const long = songFormat.importSong('[Verse 1]\na\nb\nc\nd\ne\nf\n', 'l.cho');
   eq(songFormat.toSlides(long, { maxLines: 3 }).length, 2);
 });
-check('full-stanza slides keep every line and respect blank-line breaks and arrangement', () => {
+check('full-stanza slides preserve blank lines, chords and repeated arrangement', () => {
   const song = {
     sections: [{ id: 'v', label: 'Verse 1', type: 'verse', body: '[G]Alpha\nBeta\nGamma\nDelta\nEpsilon\nZeta\n\nEta\nTheta' }],
     arrangement: ['v', 'v'],
   };
   const slides = songFormat.toSlides(song, { maxLines: 0 });
   eq(slides.map((s) => s.lines), [
-    ['Alpha', 'Beta', 'Gamma', 'Delta', 'Epsilon', 'Zeta'], ['Eta', 'Theta'],
-    ['Alpha', 'Beta', 'Gamma', 'Delta', 'Epsilon', 'Zeta'], ['Eta', 'Theta'],
+    ['Alpha', 'Beta', 'Gamma', 'Delta', 'Epsilon', 'Zeta', '', 'Eta', 'Theta'],
+    ['Alpha', 'Beta', 'Gamma', 'Delta', 'Epsilon', 'Zeta', '', 'Eta', 'Theta'],
   ]);
-  eq(new Set(slides.map((s) => s.id)).size, 4);
+  eq(new Set(slides.map((s) => s.id)).size, 2);
+});
+check('song slides retain consecutive blank lines, indentation and spaces with Windows newlines', () => {
+  const song = { sections: [{ id: 'v', body: '\r\n  Alpha  beta\r\n\r\n \t\r\nGamma\r\n' }] };
+  eq(songFormat.toSlides(song, { maxLines: 0 })[0].lines, ['', '  Alpha  beta', '', ' \t', 'Gamma', '']);
+});
+check('numbered song layouts count spacer rows without producing blank-only slides', () => {
+  const song = { sections: [{ id: 'v', body: 'Alpha\n\nBeta\n\n\n\nGamma\nDelta' }] };
+  const slides = songFormat.toSlides(song, { maxLines: 2 });
+  eq(slides.map((slide) => slide.lines), [['Alpha', ''], ['Beta', ''], ['Gamma', 'Delta']]);
+  eq(slides.map((slide) => slide.continued), [false, true, true]);
+  eq(songFormat.toSlides({ sections: [{ id: 'empty', body: ' \n\n\t' }] }, { maxLines: 0 }), []);
 });
 check('strips chords from presentation slides', () =>
   ok(!songFormat.toSlides(cho, { maxLines: 4 }).some((s) => s.lines.join('').includes('['))));

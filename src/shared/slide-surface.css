@@ -63,7 +63,7 @@
   animation: slide-in 320ms cubic-bezier(0.32, 0.72, 0, 1);
 }
 
-.slide-line { display: block; }
+.slide-line { display: block; white-space: pre-wrap; min-height: 1lh; }
 
 .slide-versenum {
   font-size: 0.42em;

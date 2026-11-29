@@ -37,7 +37,7 @@ export function LyricLayoutSelect() {
       className="select"
       style={{ width: 'auto', flex: 'none' }}
       aria-label="Lyric lines per slide"
-      title="Layout for all songs. Applies when you preview or save. Blank lines start a new slide."
+      title="Layout for all songs. Applies when you preview or save. Blank lines preserve spacing and count toward the line limit."
       value={maxLines}
       disabled={saving}
       onChange={(e) => void changeLayout(Number(e.target.value))}

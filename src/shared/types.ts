@@ -277,7 +277,7 @@ export interface Settings {
     autoSaveSeconds: number;
   };
   presentation: {
-    /** 0 keeps a full lyric stanza on one slide; blank lines still split. */
+    /** 0 keeps a full stanza together; numbered limits count blank spacer rows. */
     maxLinesPerSlide: number;
     versesPerSlide: number;
     showVerseNumbers: boolean;

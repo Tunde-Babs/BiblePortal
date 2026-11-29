@@ -13,7 +13,7 @@ const INVOKE = [
   'songs:removeMany', 'songs:removeAll',
   'app:confirm',
   'outputServer:status', 'outputServer:start', 'outputServer:stop',
-  'songs:import', 'songs:importText', 'songs:export', 'songs:slides',
+  'songs:import', 'songs:importText', 'songs:export', 'songs:slides', 'songs:previewSlides',
   'songs:markUsed', 'songs:stats', 'songs:pickFiles', 'songs:splitStanzas',
   // plans
   'plans:all', 'plans:get', 'plans:create', 'plans:update', 'plans:remove',

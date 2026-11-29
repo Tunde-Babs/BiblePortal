@@ -289,6 +289,7 @@ function registerHandlers() {
     sections: songFormat.splitStanzas(text, opts),
   }));
   handle('songs:slides', async (id, opts) => ({ ok: true, slides: await ctx.songs.slides(id, opts) }));
+  handle('songs:previewSlides', (song, opts) => ({ ok: true, slides: songFormat.toSlides(song, opts) }));
   handle('songs:importText', async (text, name) => ({ ok: true, song: await ctx.songs.importText(text, name) }));
   handle('songs:pickFiles', async () => {
     const res = await dialog.showOpenDialog(ctx.windows.console, {

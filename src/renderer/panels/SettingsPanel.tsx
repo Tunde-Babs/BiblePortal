@@ -308,7 +308,7 @@ export function SettingsPanel() {
               <div className="field">
                 <span className="field-label">Lyric lines per slide</span>
                 <LyricLayoutSelect />
-                <span className="faint">Full stanza keeps all lines together. Blank lines start a new slide. Preview or save the song to apply.</span>
+                <span className="faint">Full stanza keeps all lines and blank-line spacing together. Numbered limits count blank lines too. Preview or save the song to apply.</span>
               </div>
               <div className="switch-row">
                 <div><div className="switch-label">Verse numbers</div><div className="switch-desc">Superscript numbers before each verse</div></div>

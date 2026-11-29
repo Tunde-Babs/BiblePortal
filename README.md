@@ -109,8 +109,11 @@ imports what you already own rather than shipping anyone else's catalogue.
 
 To show an entire verse or chorus on one slide, choose **Full stanza** in the
 song library or the editor's **On screen** control, then preview the song and
-take it live. This preference applies to all songs. Blank lines still start a
-new slide; numbered line limits remain available for shorter slides.
+take it live. This preference applies to all songs. Blank lines and spaces within
+a stanza are preserved in the editor preview and live output. Numbered line
+limits count blank lines too, and the editor's slide arrows let you inspect each
+page. Use **Add stanza** for a separate section, or **Paste song → Split into
+stanzas** to deliberately split pasted text on blank lines.
 
 For backgrounds, Pexels, Pixabay and Unsplash are licence-clear for stills;
 MotionWorship and CreationSwap have free worship motion loops.

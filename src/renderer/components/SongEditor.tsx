@@ -89,12 +89,32 @@ export function SongEditor({ song, onClose, onSaved }: Props) {
   const [inlineId, setInlineId] = useState<string | null>(null);
   const [pasteOpen, setPasteOpen] = useState(false);
   const [pasteText, setPasteText] = useState('');
+  const [draftSlides, setDraftSlides] = useState<Slide[]>([]);
+  const [previewIndex, setPreviewIndex] = useState(0);
 
   useEffect(() => {
     if (!activeId && sections[0]) setActiveId(sections[0].id);
   }, [activeId, sections]);
 
   const active = sections.find((s) => s.id === activeId) ?? sections[0] ?? null;
+  const maxLines = settings?.presentation.maxLinesPerSlide ?? 4;
+
+  // Drafts use the same pagination as saved songs and the audience output.
+  useEffect(() => {
+    let cancelled = false;
+    api.songs.previewSlides({ sections: active ? [active] : [] }, { maxLines })
+      .then((slides) => {
+        if (cancelled) return;
+        setDraftSlides(slides);
+        setPreviewIndex((index) => Math.min(index, Math.max(0, slides.length - 1)));
+      })
+      .catch((error) => {
+        if (!cancelled) toast(error instanceof Error ? error.message : String(error), 'error');
+      });
+    return () => { cancelled = true; };
+  }, [active, maxLines, toast]);
+
+  useEffect(() => { setPreviewIndex(0); }, [activeId, maxLines]);
 
   const patchSection = useCallback((id: string, fields: Partial<SongSection>) => {
     setSections((prev) => prev.map((s) => {
@@ -259,29 +279,19 @@ export function SongEditor({ song, onClose, onSaved }: Props) {
 
   /** What the active stanza will look like on the screen. */
   const previewDeck = useMemo(() => {
-    const maxLines = settings?.presentation.maxLinesPerSlide ?? 4;
-    const firstBlock = (active?.body ?? '')
-      .replace(/\[[^\]]*\]/g, '')       // chords are not projected
-      .split(/\n\s*\n/).map((b) => b.trim()).find(Boolean) ?? '';
-    const allLines = firstBlock
-      .split('\n')
-      .map((l) => l.trimEnd())
-      .filter((l) => l.trim());
-    const lines = maxLines === 0 ? allLines : allLines.slice(0, maxLines);
-
     const slide: Slide = {
       id: active?.id ?? 'empty',
-      lines: lines.length ? lines : ['Type the words for this stanza'],
+      lines: ['Type the words for this stanza'],
       caption: active?.label ?? '',
     };
     return {
       kind: 'song' as const,
       title: title || 'Untitled',
-      slides: [slide],
-      index: 0,
+      slides: draftSlides.length ? draftSlides : [slide],
+      index: Math.min(previewIndex, Math.max(0, draftSlides.length - 1)),
       meta: { style },
     };
-  }, [active, title, style, settings]);
+  }, [active, title, style, draftSlides, previewIndex]);
 
   const setStyleField = useCallback(<K extends keyof SongStyle>(key: K, value: SongStyle[K]) => {
     setStyle((prev) => {
@@ -571,7 +581,8 @@ export function SongEditor({ song, onClose, onSaved }: Props) {
 
               <textarea
                 className="textarea stanza-text"
-                placeholder={'One line per line of the song.\nLeave a blank line to split onto a new slide.'}
+                aria-label="Stanza lyrics"
+                placeholder={'One line per line of the song.\nBlank lines keep their spacing on screen. Use Add stanza for a separate section.'}
                 value={active.body}
                 onChange={(e) => patchSection(active.id, { body: e.target.value })}
                 spellCheck
@@ -582,9 +593,18 @@ export function SongEditor({ song, onClose, onSaved }: Props) {
                   <span className="section-label">On screen</span>
                   <LyricLayoutSelect />
                 </div>
+                {draftSlides.length > 1 && (
+                  <div className="row" style={{ marginBottom: 4 }}>
+                    <button className="btn sm" aria-label="Previous stanza slide" disabled={previewDeck.index === 0}
+                      onClick={() => setPreviewIndex((index) => Math.max(0, index - 1))}>←</button>
+                    <span className="field-hint mono">Slide {previewDeck.index + 1} of {draftSlides.length}</span>
+                    <button className="btn sm" aria-label="Next stanza slide" disabled={previewDeck.index >= draftSlides.length - 1}
+                      onClick={() => setPreviewIndex((index) => Math.min(draftSlides.length - 1, index + 1))}>→</button>
+                  </div>
+                )}
                 <div className="stanza-surface">
                   <SlideSurface
-                    slide={previewDeck.slides[0]}
+                    slide={previewDeck.slides[previewDeck.index]}
                     deck={previewDeck}
                     theme={live?.theme ?? null}
                   />

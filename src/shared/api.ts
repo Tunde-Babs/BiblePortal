@@ -118,6 +118,8 @@ export const api = {
     stats: () => call<{ count: number; withChords: number; withCcli: number; tags: string[] }>(() => bridge().songs.stats()),
     slides: (id: string, opts?: Record<string, unknown>) =>
       call<{ slides: Slide[] }>(() => bridge().songs.slides(id as never, opts as never)).then((r) => r.slides),
+    previewSlides: (song: Pick<Song, 'sections'>, opts?: Record<string, unknown>) =>
+      call<{ slides: Slide[] }>(() => bridge().songs.previewSlides(song as never, opts as never)).then((r) => r.slides),
     pickFiles: () => call<{ paths: string[] }>(() => bridge().songs.pickFiles()),
     splitStanzas: (text: string, opts?: { startVerse?: number }) =>
       call<{ sections: SongSection[] }>(() => bridge().songs.splitStanzas(text as never, opts as never))

@@ -165,6 +165,75 @@ test('full stanza shows every lyric line in the editor, preview, on air and audi
   await expect(app.console.locator('.pp-deck.program .slide-line')).toHaveText(lines);
 });
 
+test('pasted stanza spacing survives editing, saving, preview and live output', async ({ app }, testInfo) => {
+  const lines = [
+    '  Lesson heading', 'TOPIC: Sample', '', 'MEMORY VERSE: Alpha  beta', '', '',
+    'BIBLE PASSAGE: Gamma', 'INTRODUCTION: Delta', 'Conclusion after every blank line',
+  ];
+  await app.bp((input) => window.bp.songs.upsert(input), songInput('Stanza Spacing Sample', {
+    sections: [{ id: 'spacing_v1', type: 'verse', number: 1, label: 'Verse 1', body: 'Original words' }],
+  }));
+  await app.console.reload();
+  await app.gotoPanel('Songs');
+  await app.console.locator('.list-row', { hasText: 'Stanza Spacing Sample' })
+    .getByRole('button', { name: 'Edit', exact: true }).click();
+  await app.console.getByRole('combobox', { name: 'Lyric lines per slide' }).selectOption('0');
+  const editor = app.console.getByRole('textbox', { name: 'Stanza lyrics' });
+  await editor.fill(lines.join('\n'));
+  await expect(editor).toHaveValue(lines.join('\n'));
+  await expect.poll(() => app.console.locator('.stanza-surface .slide-line')
+    .evaluateAll((nodes) => nodes.map((node) => node.textContent))).toEqual(lines);
+  await app.console.screenshot({ path: testInfo.outputPath('editor-spacing.png') });
+  await app.console.getByRole('button', { name: 'Save', exact: true }).click();
+  expect(await app.bp(async () => (await window.bp.songs.all()).songs
+    .find((song: any) => song.title === 'Stanza Spacing Sample').sections[0].body)).toBe(lines.join('\n'));
+  await app.console.locator('.panel-pad').getByRole('button', { name: 'Preview', exact: true }).click();
+  expect((await app.live()).preview.slides).toHaveLength(1);
+  await app.console.locator('.pp-take-btn').click();
+  const audience = await app.openDisplay('output');
+  for (const surface of [
+    app.console.locator('.pp-deck.preview'), app.console.locator('.pp-deck.program'), audience.locator('.slide-host'),
+  ]) {
+    await expect.poll(() => surface.locator('.slide-line').evaluateAll((nodes) => nodes.map((node) => node.textContent))).toEqual(lines);
+    await expect.poll(() => surface.locator('.slide-frame').evaluate((frame) => {
+      const bounds = frame.getBoundingClientRect();
+      return Array.from(frame.querySelectorAll('.slide-line')).every((line) => {
+        const rect = line.getBoundingClientRect();
+        return rect.height > 0 && rect.top >= bounds.top - 1 && rect.bottom <= bounds.bottom + 1;
+      });
+    })).toBe(true);
+  }
+  await expect(audience.locator('.slide-line').first()).toHaveCSS('white-space', 'pre-wrap');
+  await audience.screenshot({ path: testInfo.outputPath('audience-spacing.png') });
+
+  // Reopening the editor must not discard spacing saved to the library.
+  await app.console.locator('.panel-pad').getByRole('button', { name: 'Edit', exact: true }).click();
+  await expect(app.console.getByRole('textbox', { name: 'Stanza lyrics' })).toHaveValue(lines.join('\n'));
+});
+
+test('the editor can preview every numbered page including lines after blank rows', async ({ app }) => {
+  const lines = ['Heading', '', 'Alpha', 'Beta', '', 'Gamma', 'Delta', 'End'];
+  await app.bp((input) => window.bp.songs.upsert(input), songInput('Paged Spacing Sample', {
+    sections: [{ id: 'pages_v1', type: 'verse', number: 1, label: 'Verse 1', body: lines.join('\n') }],
+  }));
+  await app.console.reload();
+  await app.gotoPanel('Songs');
+  await app.console.locator('.list-row', { hasText: 'Paged Spacing Sample' })
+    .getByRole('button', { name: 'Edit', exact: true }).click();
+  await app.console.getByRole('combobox', { name: 'Lyric lines per slide' }).selectOption('4');
+  const previewLines = app.console.locator('.stanza-surface .slide-line');
+  await expect(previewLines).toHaveText(lines.slice(0, 4));
+  await app.console.getByRole('button', { name: 'Next stanza slide' }).click();
+  await expect(previewLines).toHaveText(lines.slice(4));
+  await expect(app.console.getByRole('button', { name: 'Next stanza slide' })).toBeDisabled();
+  await app.console.getByRole('button', { name: 'Previous stanza slide' }).click();
+  await expect(previewLines).toHaveText(lines.slice(0, 4));
+  await app.console.getByRole('combobox', { name: 'Lyric lines per slide' }).selectOption('0');
+  await expect(previewLines).toHaveText(lines);
+  await expect(app.console.getByRole('button', { name: 'Next stanza slide' })).toHaveCount(0);
+  expect((await app.live()).program.slides).toHaveLength(0);
+});
+
 test('a song is removed from the library', async ({ app }) => {
   await seedSongs(app, ['Temporary Song']);
   await app.console.reload();
