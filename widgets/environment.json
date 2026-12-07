@@ -1,1 +1,1 @@
-[{"values":["darwin"],"name":"os"},{"values":["arm64"],"name":"arch"},{"values":["v22.23.4"],"name":"node"},{"values":["44.2.0"],"name":"electron"},{"values":["true"],"name":"ci"},{"values":["d59a8bb58d77e6e44ca1a0f2d662aef73a59c071"],"name":"commit"},{"values":["main"],"name":"branch"}]
+[{"values":["darwin"],"name":"os"},{"values":["arm64"],"name":"arch"},{"values":["v22.23.5"],"name":"node"},{"values":["44.2.0"],"name":"electron"},{"values":["true"],"name":"ci"},{"values":["84311b247ee48e7e8ddc118590821cf9225eedb6"],"name":"commit"},{"values":["main"],"name":"branch"}]

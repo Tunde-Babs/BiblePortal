@@ -1,1 +1,1 @@
-{"total":1,"items":[{"uid":"4adae4af591e71b2a16553161c84c24a","name":"e2e","statistic":{"failed":1,"broken":0,"skipped":0,"passed":96,"unknown":0,"total":97}}]}
+{"total":1,"items":[{"uid":"4adae4af591e71b2a16553161c84c24a","name":"e2e","statistic":{"failed":2,"broken":0,"skipped":0,"passed":100,"unknown":0,"total":102}}]}
